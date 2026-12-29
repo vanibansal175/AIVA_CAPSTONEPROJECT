@@ -14,110 +14,108 @@ router.use(verifyToken);
  * Helper: Seeds realistic starter studio data the very first time
  * a newly registered seller opens their Dashboard.
  */
-async function seedStarterDataIfEmpty(sellerId) {
-  const existingCount = await Product.countDocuments({ sellerId });
-  if (existingCount > 0) return;
+// async function seedStarterDataIfEmpty(sellerId) {
+//   const existingCount = await Product.countDocuments({ sellerId });
+//   if (existingCount > 0) return;
 
-  await Product.insertMany([
-    {
-      sellerId,
-      name: 'Speckled Terracotta Mug',
-      craftSpecs: 'Oregon Red Clay • Kiln #2',
-      category: 'Pottery',
-      price: 44,
-      stockCount: 2,
-      soldCount: 14,
-      images: ['/images/speckled-mug.jpg'],
-      isStarred: true,
-    },
-    {
-      sellerId,
-      name: 'Handwoven Harvest Basket',
-      craftSpecs: 'Natural Grass • Hand-braided',
-      category: 'Weaving',
-      price: 96,
-      stockCount: 8,
-      soldCount: 4,
-      images: ['/images/harvest-basket.jpg'],
-      isStarred: false,
-    },
-  ]);
+//   await Product.insertMany([
+//     {
+//       sellerId,
+//       name: 'Speckled Terracotta Mug',
+//       craftSpecs: 'Oregon Red Clay • Kiln #2',
+//       category: 'Pottery',
+//       price: 44,
+//       stockCount: 2,
+//       soldCount: 14,
+//       images: ['/images/speckled-mug.jpg'],
+//       isStarred: true,
+//     },
+//     {
+//       sellerId,
+//       name: 'Handwoven Harvest Basket',
+//       craftSpecs: 'Natural Grass • Hand-braided',
+//       category: 'Weaving',
+//       price: 96,
+//       stockCount: 8,
+//       soldCount: 4,
+//       images: ['/images/harvest-basket.jpg'],
+//       isStarred: false,
+//     },
+//   ]);
 
-  await Order.insertMany([
-    {
-      sellerId,
-      orderNumber: '1084',
-      customerName: 'Maya Lin',
-      itemSummary: '1x Speckled Terracotta Mug (Raw Base)',
-      totalAmount: 44,
-      status: 'Awaiting Pack',
-      isLabelPrinted: false,
-    },
-    {
-      sellerId,
-      orderNumber: '1083',
-      customerName: 'Julian Vance',
-      itemSummary: '2x Handwoven Seagrass Storage Baskets',
-      totalAmount: 192,
-      status: 'Courier Dispatched',
-      trackingNumber: 'USPS Priority • 9400 1108 9234',
-      isLabelPrinted: true,
-    },
-    {
-      sellerId,
-      orderNumber: '1082',
-      customerName: 'Elena Ward',
-      itemSummary: '1x Speckled Terracotta Mug',
-      totalAmount: 44,
-      status: 'Delivered',
-      isLabelPrinted: true,
-    },
-  ]);
+//   await Order.insertMany([
+//     {
+//       sellerId,
+//       orderNumber: '1084',
+//       customerName: 'Maya Lin',
+//       itemSummary: '1x Speckled Terracotta Mug (Raw Base)',
+//       totalAmount: 44,
+//       status: 'Awaiting Pack',
+//       isLabelPrinted: false,
+//     },
+//     {
+//       sellerId,
+//       orderNumber: '1083',
+//       customerName: 'Julian Vance',
+//       itemSummary: '2x Handwoven Seagrass Storage Baskets',
+//       totalAmount: 192,
+//       status: 'Courier Dispatched',
+//       trackingNumber: 'USPS Priority • 9400 1108 9234',
+//       isLabelPrinted: true,
+//     },
+//     {
+//       sellerId,
+//       orderNumber: '1082',
+//       customerName: 'Elena Ward',
+//       itemSummary: '1x Speckled Terracotta Mug',
+//       totalAmount: 44,
+//       status: 'Delivered',
+//       isLabelPrinted: true,
+//     },
+//   ]);
 
-  await CustomerInbox.insertMany([
-    {
-      sellerId,
-      type: 'review',
-      customerName: 'Elena Ward',
-      productName: 'Order #1082 • Speckled Terracotta Mug',
-      rating: 5,
-      message: 'The glaze on this piece is breathtaking in person.',
-      reply: '',
-    },
-    {
-      sellerId,
-      type: 'review',
-      customerName: 'Marcus Chen',
-      productName: 'Order #1079 • Handwoven Harvest Basket',
-      rating: 5,
-      message: 'Super sturdy weaving and smells like natural grass. Looks great in my living room!',
-      reply: 'Thank you Marcus! Glad it fits your space so well.',
-    },
-    {
-      sellerId,
-      type: 'query',
-      customerName: 'Priya Nair',
-      productName: 'Speckled Terracotta Mug',
-      message: 'Hi! Can you make a set of 6 mugs with a matte olive glaze?',
-      reply: '',
-    },
-    {
-      sellerId,
-      type: 'query',
-      customerName: 'David Ross',
-      productName: 'Handwoven Harvest Basket',
-      message: 'Do you offer wholesale pricing if I order 12 baskets for a boutique?',
-      reply: '',
-    },
-  ]);
-}
+//   await CustomerInbox.insertMany([
+//     {
+//       sellerId,
+//       type: 'review',
+//       customerName: 'Elena Ward',
+//       productName: 'Order #1082 • Speckled Terracotta Mug',
+//       rating: 5,
+//       message: 'The glaze on this piece is breathtaking in person.',
+//       reply: '',
+//     },
+//     {
+//       sellerId,
+//       type: 'review',
+//       customerName: 'Marcus Chen',
+//       productName: 'Order #1079 • Handwoven Harvest Basket',
+//       rating: 5,
+//       message: 'Super sturdy weaving and smells like natural grass. Looks great in my living room!',
+//       reply: 'Thank you Marcus! Glad it fits your space so well.',
+//     },
+//     {
+//       sellerId,
+//       type: 'query',
+//       customerName: 'Priya Nair',
+//       productName: 'Speckled Terracotta Mug',
+//       message: 'Hi! Can you make a set of 6 mugs with a matte olive glaze?',
+//       reply: '',
+//     },
+//     {
+//       sellerId,
+//       type: 'query',
+//       customerName: 'David Ross',
+//       productName: 'Handwoven Harvest Basket',
+//       message: 'Do you offer wholesale pricing if I order 12 baskets for a boutique?',
+//       reply: '',
+//     },
+//   ]);
+// }
 
 // GET /api/dashboard/summary — Load all dashboard data for the logged-in seller
 router.get('/summary', async (req, res) => {
   try {
     const sellerId = req.user.userId;
-    await seedStarterDataIfEmpty(sellerId);
-
     const [products, orders, inbox] = await Promise.all([
       Product.find({ sellerId }).sort({ createdAt: -1 }),
       Order.find({ sellerId }).sort({ createdAt: -1 }),

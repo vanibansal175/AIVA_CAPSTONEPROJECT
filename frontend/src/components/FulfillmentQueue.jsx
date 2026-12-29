@@ -6,9 +6,33 @@ import { Package, Truck, CheckCircle2, Clock, Printer, Star } from 'lucide-react
  * Manages handmade craft shipments, packaging, courier dispatches, and recent verified buyer reviews.
  */
 export default function FulfillmentQueue({ t = {}, isLabelPrinted, onPrintLabel, onViewReview }) {
+  const isDemoMode = sessionStorage.getItem('aiva_demo_seller') === 'true';
   const handlePrint = (orderId) => {
     if (onPrintLabel) onPrintLabel(orderId);
   };
+
+  if (!isDemoMode) {
+    return (
+      <div className="space-y-3 sm:space-y-4 pb-20 sm:pb-12">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4">
+          <div>
+            <h3 className="text-xl sm:text-2xl font-serif font-semibold text-[#1F2429]">
+              {t.orderStatus || 'Order Status'}
+            </h3>
+            <p className="text-xs sm:text-sm text-[#7B776F] mt-0.5 font-normal">
+              {t.orderStatusSubtitle || 'Track orders being prepared, shipped, and delivered.'}
+            </p>
+          </div>
+          <span className="self-start sm:self-auto px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FAF2EE] text-[#A8422B] border border-[#F4DDD2]">
+            0 Pending
+          </span>
+        </div>
+        <div className="bg-white rounded-2xl p-6 border border-[#EFE9DE] text-center text-sm text-[#7B776F]">
+          No orders yet. Orders from your buyers will appear here.
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3 sm:space-y-4 pb-20 sm:pb-12">

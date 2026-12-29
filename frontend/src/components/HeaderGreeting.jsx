@@ -4,12 +4,12 @@ import React from 'react';
  * HeaderGreeting Component
  * Displays the editorial serif greeting and studio subtitle.
  */
-export default function HeaderGreeting({ t = {} }) {
+export default function HeaderGreeting({ t = {}, artisanName = '' }) {
   return (
     <div className="space-y-1.5">
       <div className="inline-flex items-start gap-1">
         <h2 className="text-3xl sm:text-4xl lg:text-[40px] font-serif font-medium text-[#1F2429] tracking-tight leading-tight">
-          {t.greeting || 'Good morning, Clara!'}
+          {(t.greeting || 'Good morning, Clara!').replace('Clara', artisanName)}
         </h2>
         {/* Subtle terracotta accent rays matching editorial reference */}
         <svg

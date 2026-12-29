@@ -1,7 +1,15 @@
 import React from 'react';
 import { Quote, Sparkles } from 'lucide-react';
 
-export default function StudioNote() {
+export default function StudioNote({ artisanName = '', studioName = '', profilePhoto = '' }) {
+  const isDemoMode = sessionStorage.getItem('aiva_demo_seller') === 'true';
+  const displayName = isDemoMode ? 'Master Rameshwaram & Meera Devi' : (artisanName || 'Artisan Maker');
+  const displayStudio = isDemoMode
+    ? 'Fifth-Generation Handloom & Terracotta Artisans • Varanasi'
+    : (studioName || 'Handcrafted Studio');
+  const displayPhoto = isDemoMode
+    ? 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80'
+    : profilePhoto;
   return (
     <aside 
       className="w-full relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-artisan-bg to-artisan-surface/60 p-6 sm:p-8 border border-artisan-border shadow-warm"
@@ -16,12 +24,18 @@ export default function StudioNote() {
         
         {/* Artisan Avatar */}
         <div className="shrink-0 relative">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl ring-4 ring-tertiary/40 overflow-hidden shadow-warm bg-artisan-surface">
-            <img
-              src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80"
-              alt="Master Artisan Rameshwaram & Meera Devi"
-              className="w-full h-full object-cover"
-            />
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl ring-4 ring-tertiary/40 overflow-hidden shadow-warm bg-artisan-surface flex items-center justify-center">
+            {displayPhoto ? (
+              <img
+                src={displayPhoto}
+                alt={displayName}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <span className="font-serif font-bold text-xl text-primary">
+                {displayName.slice(0, 2).toUpperCase()}
+              </span>
+            )}
           </div>
           <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-secondary text-white flex items-center justify-center shadow-sm">
             <Sparkles className="w-3.5 h-3.5" />
@@ -42,10 +56,10 @@ export default function StudioNote() {
 
           <div>
             <p className="font-serif font-bold text-sm sm:text-base text-neutral">
-              Master Rameshwaram & Meera Devi
+              {displayName}
             </p>
             <p className="text-xs text-neutral-muted">
-              Fifth-Generation Handloom & Terracotta Artisans • Varanasi
+              {displayStudio}
             </p>
           </div>
         </div>

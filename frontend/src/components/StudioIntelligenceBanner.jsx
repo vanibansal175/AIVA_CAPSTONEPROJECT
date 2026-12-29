@@ -6,6 +6,9 @@ import { Lightbulb, ArrowRight, Sparkles } from 'lucide-react';
  * Dark navy AI-powered insight banner with blended pottery thumbnail and botanical line-art.
  */
 export default function StudioIntelligenceBanner({ t = {}, onForecastClick }) {
+  const isDemoMode = sessionStorage.getItem('aiva_demo_seller') === 'true';
+  if (!isDemoMode) return null;
+
   return (
     <div className="relative overflow-hidden rounded-2xl bg-[#132338] text-white shadow-md border border-[#1E324D] animate-fade-up hover:shadow-lg transition-shadow duration-300">
       {/* Left-edge blended artisan pottery thumbnail */}

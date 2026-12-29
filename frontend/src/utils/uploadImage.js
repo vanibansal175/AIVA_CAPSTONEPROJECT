@@ -28,4 +28,3 @@ export async function uploadImagesToCloud(files) {
   const data = await res.json();
   return data.urls || (data.url ? [data.url] : []);
 }
-

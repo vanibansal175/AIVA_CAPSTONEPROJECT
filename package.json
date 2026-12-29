@@ -9,7 +9,6 @@
     "preview": "vite preview",
     "dev:dashboard": "npm --prefix frontend run dev",
     "build:dashboard": "npm --prefix frontend run build",
-    "dev:auth": "npm --prefix aiva-app run dev",
     "dev:backend": "npm --prefix aiva-backend run dev"
   },
   "dependencies": {

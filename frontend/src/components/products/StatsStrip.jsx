@@ -2,19 +2,20 @@ import React from 'react';
 import { IndianRupee, AlertTriangle, CheckCircle2, TrendingUp } from 'lucide-react';
 
 export default function StatsStrip({ products = [] }) {
+  const isDemoMode = sessionStorage.getItem('aiva_demo_seller') === 'true';
+
   // Compute stats dynamically from the actual product inventory
   const totalValue = products.reduce((sum, p) => sum + p.price * (p.stock || 0), 0);
   const lowBatchCount = products.filter(
     (p) => p.stock <= (p.lowStockThreshold || 4)
   ).length;
 
-  // Formatted active batch value (or realistic baseline 3,420 if no items)
   const displayValue =
     products.length > 0
       ? totalValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })
-      : '3,420';
+      : isDemoMode ? '3,420' : '0';
 
-  const displayLowBatches = products.length > 0 ? lowBatchCount : 3;
+  const displayLowBatches = products.length > 0 ? lowBatchCount : (isDemoMode ? 3 : 0);
 
   return (
     <section aria-label="Inventory metrics" className="w-full">
@@ -77,7 +78,7 @@ export default function StatsStrip({ products = [] }) {
           </div>
 
           <div className="text-2xl sm:text-3xl font-serif font-bold text-[#1F2429] leading-none">
-            98.4%
+            {isDemoMode ? '98.4%' : '—'}
           </div>
 
           <div className="mt-3 pt-2.5 border-t border-[#F7F2E9] text-[11px] text-[#6F6B63] font-medium">

@@ -47,8 +47,9 @@ export default function DashboardPage({ user }) {
   const navigate = useNavigate();
   const isDemoMode = sessionStorage.getItem('aiva_demo_seller') === 'true';
 
-  // Helper to safely read Demo Mode state from localStorage so refreshes don't reset changes
-  const loadDemoData = (key, fallback) => {
+  // Helper to safely read Demo Mode state from localStorage (returns empty for real users)
+  const loadDemoData = (key, fallback, nonDemoFallback = []) => {
+    if (!isDemoMode) return nonDemoFallback;
     try {
       const saved = localStorage.getItem(key);
       return saved ? JSON.parse(saved) : fallback;
@@ -69,7 +70,9 @@ export default function DashboardPage({ user }) {
   const [inboxSeen, setInboxSeen] = useState(() =>
     loadDemoData('aiva_demo_inbox_seen', false)
   );
-  const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+  const [isEditProfileOpen, setIsEditProfileOpen] = useState(
+    () => new URLSearchParams(window.location.search).get('editProfile') === '1'
+  );
   const [isTechSupportOpen, setIsTechSupportOpen] = useState(false);
   const [isVerificationOpen, setIsVerificationOpen] = useState(false);
 
@@ -98,21 +101,21 @@ export default function DashboardPage({ user }) {
   // Editable Profile & Studio Name state (persisted in localStorage in Demo Mode)
   const savedDemoProfile = isDemoMode ? loadDemoData('aiva_demo_profile', {}) : {};
   const [artisanName, setArtisanName] = useState(
-    savedDemoProfile.artisanName || user?.fullName || 'Clara'
+    savedDemoProfile.artisanName || user?.fullName || ''
   );
   const [studioName, setStudioName] = useState(
-    savedDemoProfile.studioName || user?.studioName || 'Kala Clay & Textiles'
+    savedDemoProfile.studioName || user?.studioName || ''
   );
   const [studioNameDraft, setStudioNameDraft] = useState(
-    savedDemoProfile.studioName || user?.studioName || 'Kala Clay & Textiles'
+    savedDemoProfile.studioName || user?.studioName || ''
   );
   const [craftSpecialty, setCraftSpecialty] = useState(
-    savedDemoProfile.craftSpecialty || user?.craftSpecialty || 'Pottery & Handloom Weaving'
+    savedDemoProfile.craftSpecialty || user?.craftSpecialty || ''
   );
   const [profilePhoto, setProfilePhoto] = useState(
     savedDemoProfile.profilePhoto ||
-      user?.profilePhoto ||
-      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80'
+    user?.profilePhoto ||
+    (isDemoMode ? 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80' : '')
   );
 
   // Active UI language state (Demo Mode prefers localStorage; DB Mode uses user.language)
@@ -169,7 +172,7 @@ export default function DashboardPage({ user }) {
         if (!res.ok || !isMounted) return;
         const data = await res.json();
 
-        if (Array.isArray(data.products) && data.products.length > 0) {
+        if (Array.isArray(data.products)) {
           const mappedProducts = data.products.map((p) => ({
             id: p._id,
             name: p.name,
@@ -189,7 +192,7 @@ export default function DashboardPage({ user }) {
           const hasVase = mappedProducts.some(
             (p) => p.name?.toLowerCase() === TERRACOTTA_VASE_PRODUCT.name.toLowerCase()
           );
-          setCrafts(hasVase ? mappedProducts : [...mappedProducts, TERRACOTTA_VASE_PRODUCT]);
+          setCrafts(mappedProducts);
         }
 
         if (Array.isArray(data.reviews)) {
@@ -328,7 +331,7 @@ export default function DashboardPage({ user }) {
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({ reply: replyText }),
-      }).catch(() => {});
+      }).catch(() => { });
     }
   };
 
@@ -341,7 +344,7 @@ export default function DashboardPage({ user }) {
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({ reply: replyText }),
-      }).catch(() => {});
+      }).catch(() => { });
     }
   };
 
@@ -450,7 +453,7 @@ export default function DashboardPage({ user }) {
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({ newImages: newUrls }),
-      }).catch(() => {});
+      }).catch(() => { });
     }
   };
 
@@ -487,7 +490,7 @@ export default function DashboardPage({ user }) {
       fetch(`/api/dashboard/products/${id}/star`, {
         method: 'PATCH',
         credentials: 'include',
-      }).catch(() => {});
+      }).catch(() => { });
     }
   };
 
@@ -517,7 +520,7 @@ export default function DashboardPage({ user }) {
       fetch(`/api/dashboard/orders/${pendingOrderId}/print-label`, {
         method: 'PATCH',
         credentials: 'include',
-      }).catch(() => {});
+      }).catch(() => { });
     }
   };
 
@@ -644,7 +647,7 @@ export default function DashboardPage({ user }) {
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#222326] flex flex-col font-sans">
-      
+
       {/* 1. TOP HEADER & BRAND NAVIGATION */}
       <Navbar
         t={t}
@@ -709,7 +712,7 @@ export default function DashboardPage({ user }) {
             <div className="relative overflow-hidden rounded-3xl pt-2 pb-1">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div className="space-y-4 z-10 py-2">
-                  <HeaderGreeting t={t} />
+                  <HeaderGreeting t={t} artisanName={artisanName} />
                   <ActionButtons
                     t={t}
                     onOpenVirtualStudio={() => setIsVirtualStudioOpen(true)}
@@ -851,7 +854,7 @@ export default function DashboardPage({ user }) {
                         headers: { 'Content-Type': 'application/json' },
                         credentials: 'include',
                         body: JSON.stringify({ language: selectedCode }),
-                      }).catch(() => {});
+                      }).catch(() => { });
                     }
                     const langObj = LANGUAGES.find((l) => l.code === selectedCode);
                     showToast(`Language switched to ${langObj?.label || selectedCode}`);
@@ -875,7 +878,7 @@ export default function DashboardPage({ user }) {
                     {verificationData?.status
                       ? `Application status: ${verificationData.status}`
                       : t.applyVerificationDesc ||
-                        'Complete KYC, business, and bank verification for Verified Maker badge'}
+                      'Complete KYC, business, and bank verification for Verified Maker badge'}
                   </p>
                 </div>
                 <button
@@ -988,7 +991,7 @@ export default function DashboardPage({ user }) {
                 craftSpecialty: newSpecialty,
                 profilePhoto: newPhoto,
               }),
-            }).catch(() => {});
+            }).catch(() => { });
           }
           showToast('Profile updated!');
         }}

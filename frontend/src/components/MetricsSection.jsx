@@ -18,6 +18,7 @@ import LowStockModal from './LowStockModal';
  * 2. 3-column summary row: Catalog, Orders to Ship, and Low Stock Alert
  */
 export default function MetricsSection({ t = {}, crafts = [], onShipNow }) {
+  const isDemoMode = sessionStorage.getItem('aiva_demo_seller') === 'true';
   const [isLowStockOpen, setIsLowStockOpen] = useState(false);
 
   const lowStockItems = crafts.filter((c) => c.isLowStock || c.stockCount <= 2);
@@ -42,10 +43,10 @@ export default function MetricsSection({ t = {}, crafts = [], onShipNow }) {
 
               <div className="flex items-baseline gap-2.5 pt-0.5">
                 <span className="text-3xl sm:text-[34px] font-serif font-bold text-[#1F2429] leading-none">
-                  ₹1,480
+                  {isDemoMode ? '₹1,480' : '₹0'}
                 </span>
                 <span className="text-xs sm:text-sm text-[#7B776F] font-normal">
-                  {t.handmadeOrders || '(18 handmade orders)'}
+                  {isDemoMode ? (t.handmadeOrders || '(18 handmade orders)') : '(0 handmade orders)'}
                 </span>
               </div>
             </div>
@@ -126,7 +127,7 @@ export default function MetricsSection({ t = {}, crafts = [], onShipNow }) {
             </div>
 
             <div className="text-3xl sm:text-[34px] font-serif font-bold text-[#1F2429] leading-none">
-              24
+              {isDemoMode ? 24 : crafts.length}
             </div>
             <p className="text-xs text-[#6F6B63] font-medium mt-1.5">
               {t.activeCraftsLive || 'Active crafts live'}
@@ -170,10 +171,10 @@ export default function MetricsSection({ t = {}, crafts = [], onShipNow }) {
             </div>
 
             <div className="text-3xl sm:text-[34px] font-serif font-bold text-[#1F2429] leading-none">
-              2
+              {isDemoMode ? 2 : 0}
             </div>
             <p className="text-xs text-[#6F6B63] font-medium mt-1.5">
-              {t.pending || '2 Pending'}
+              {isDemoMode ? (t.pending || '2 Pending') : '0 Pending'}
             </p>
           </div>
 

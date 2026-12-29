@@ -8,10 +8,10 @@ import { Search, Bell, Heart, MessageSquareText, UserPen, LayoutGrid, Package, S
 export default function Navbar({
   t = {},
   activeNav = 'dashboard',
-  artisanName = 'Clara',
-  studioName = 'Craft Heritage Studio',
+  artisanName = '',
+  studioName = '',
   isVerified = false,
-  profilePhoto = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80',
+  profilePhoto = '',
   searchQuery = '',
   onSearchChange,
   searchResults = [],
@@ -105,7 +105,7 @@ export default function Navbar({
     fetch(`/api/notifications/${id}/read`, {
       method: 'PATCH',
       credentials: 'include',
-    }).catch(() => {});
+    }).catch(() => { });
   };
 
   const markAllNotificationsRead = () => {
@@ -114,7 +114,7 @@ export default function Navbar({
     fetch('/api/notifications/read-all', {
       method: 'PATCH',
       credentials: 'include',
-    }).catch(() => {});
+    }).catch(() => { });
   };
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileRef = useRef(null);
@@ -139,7 +139,7 @@ export default function Navbar({
   return (
     <header className="w-full bg-[#142234] text-white border-b border-white/10 sticky top-0 z-30 px-4 sm:px-6 lg:px-8 py-3 transition-colors">
       <div className="max-w-6xl mx-auto flex items-center justify-between">
-        
+
         {/* Brand Logo & Name (clickable to open Dashboard) */}
         <button
           type="button"
@@ -207,9 +207,8 @@ export default function Navbar({
                 key={item.id}
                 type="button"
                 onClick={() => onNavigate && onNavigate(item.id)}
-                className={`relative py-1.5 text-sm font-medium transition-colors ${
-                  isActive ? 'text-white' : 'text-stone-300 hover:text-white'
-                }`}
+                className={`relative py-1.5 text-sm font-medium transition-colors ${isActive ? 'text-white' : 'text-stone-300 hover:text-white'
+                  }`}
               >
                 {item.label}
                 {isActive && (
@@ -222,7 +221,7 @@ export default function Navbar({
 
         {/* Right Action Icons: Search, Notifications, Profile Avatar */}
         <div className="flex items-center gap-3">
-          
+
           {/* Search Trigger and Collapsible Input */}
           <div className="relative flex items-center">
             {searchOpen ? (
@@ -396,14 +395,12 @@ export default function Navbar({
                       key={item.id}
                       type="button"
                       onClick={() => markNotificationRead(item.id)}
-                      className={`w-full text-left px-4 py-3 hover:bg-[#FAF7F2] transition-colors flex items-start gap-2.5 ${
-                        item.unread ? 'bg-[#FAF0EC]/40' : ''
-                      }`}
+                      className={`w-full text-left px-4 py-3 hover:bg-[#FAF7F2] transition-colors flex items-start gap-2.5 ${item.unread ? 'bg-[#FAF0EC]/40' : ''
+                        }`}
                     >
                       <span
-                        className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
-                          item.unread ? 'bg-[#A8422B]' : 'bg-stone-300'
-                        }`}
+                        className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${item.unread ? 'bg-[#A8422B]' : 'bg-stone-300'
+                          }`}
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">

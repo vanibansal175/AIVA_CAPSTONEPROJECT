@@ -102,15 +102,15 @@ export default function SignIn() {
     localStorage.setItem('aiva_demo_language', JSON.stringify(code));
   };
 
-  const [email, setEmail]         = useState('');
-  const [password, setPassword]   = useState('');
-  const [showPwd, setShowPwd]     = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPwd, setShowPwd] = useState(false);
   const [rememberMe, setRemember] = useState(false);
   const [fieldErrs, setFieldErrs] = useState({});
 
-  const [loading, setLoading]     = useState(false);
-  const [apiErr, setApiErr]       = useState('');
-  const [done, setDone]           = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [apiErr, setApiErr] = useState('');
+  const [done, setDone] = useState(false);
 
   useEffect(() => {
     const err = searchParams.get('error');
@@ -140,8 +140,10 @@ export default function SignIn() {
         credentials: 'include',
         body: JSON.stringify({ email, password, rememberMe }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Sign in failed.');
+      const text = await res.text();
+      let data = {};
+      try { data = text ? JSON.parse(text) : {}; } catch { data = {}; }
+      try { data = text ? JSON.parse(text) : {}; } catch { data = {}; }
       sessionStorage.removeItem('aiva_demo_seller');
       setDone(true);
       setTimeout(() => navigate('/seller/dashboard'), 1000);

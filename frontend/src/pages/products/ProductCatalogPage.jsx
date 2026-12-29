@@ -78,10 +78,10 @@ export default function ProductCatalogPage({ user }) {
   )].sort((a, b) => a - b);
   const visibleProducts = batchView === 'FINISHED'
     ? products.filter(product => {
-        const launchedAt = new Date(product.launchedAt || product.createdAt);
-        return (batchYear === 'all' || launchedAt.getFullYear() === Number(batchYear)) &&
-          (batchMonth === 'all' || launchedAt.getMonth() === Number(batchMonth));
-      })
+      const launchedAt = new Date(product.launchedAt || product.createdAt);
+      return (batchYear === 'all' || launchedAt.getFullYear() === Number(batchYear)) &&
+        (batchMonth === 'all' || launchedAt.getMonth() === Number(batchMonth));
+    })
     : products;
 
   useEffect(() => {
@@ -243,23 +243,23 @@ export default function ProductCatalogPage({ user }) {
 
   return (
     <div className="min-h-screen bg-artisan-bg text-neutral flex flex-col font-sans selection:bg-secondary-100 selection:text-secondary-dark">
-      
+
       {/* Shared Top Bar matching Dashboard */}
       <Navbar
         t={t}
         activeNav="products"
-        artisanName={savedProfile.artisanName || user?.fullName || 'Clara'}
-        studioName={savedProfile.studioName || user?.studioName || 'Kala Clay & Textiles'}
+        artisanName={savedProfile.artisanName || user?.fullName || ''}
+        studioName={savedProfile.studioName || user?.studioName || ''}
         isVerified={Boolean(
           user?.isVerified ||
-            (() => {
-              try {
-                const v = JSON.parse(localStorage.getItem('aiva_demo_verification') || 'null');
-                return v?.status === 'Verified';
-              } catch {
-                return false;
-              }
-            })()
+          (() => {
+            try {
+              const v = JSON.parse(localStorage.getItem('aiva_demo_verification') || 'null');
+              return v?.status === 'Verified';
+            } catch {
+              return false;
+            }
+          })()
         )}
         profilePhoto={
           savedProfile.profilePhoto ||
@@ -273,7 +273,7 @@ export default function ProductCatalogPage({ user }) {
         starredCount={products.filter((p) => p.favorite).length}
         onOpenStarred={() => setIsStarredModalOpen(true)}
         onOpenInbox={() => navigate('/seller/dashboard')}
-        onOpenEditProfile={() => navigate('/seller/dashboard')}
+        onOpenEditProfile={() => navigate('/seller/dashboard?editProfile=1')}
         onNavigate={(tabId) => {
           if (tabId === 'dashboard' || tabId === 'settings') {
             navigate('/seller/dashboard');
@@ -286,7 +286,7 @@ export default function ProductCatalogPage({ user }) {
 
       {/* Main Container: Responsive up to 5xl matching Dashboard */}
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-6">
-        
+
         {/* 2. Page Header: Editorial Title, Subtitle, and Action Pills */}
         <section aria-label="Catalog Title and Action" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
@@ -374,11 +374,10 @@ export default function ProductCatalogPage({ user }) {
                   setBatchMonth('all');
                 }}
                 aria-pressed={batchView === value}
-                className={`min-h-[38px] rounded-full px-5 text-xs sm:text-sm font-semibold transition-colors ${
-                  batchView === value
-                    ? 'bg-[#142234] text-white shadow-sm'
-                    : 'text-[#7B776F] hover:text-[#1F2429] hover:bg-[#FAF7F2]'
-                }`}
+                className={`min-h-[38px] rounded-full px-5 text-xs sm:text-sm font-semibold transition-colors ${batchView === value
+                  ? 'bg-[#142234] text-white shadow-sm'
+                  : 'text-[#7B776F] hover:text-[#1F2429] hover:bg-[#FAF7F2]'
+                  }`}
               >
                 {label}
               </button>
@@ -448,7 +447,11 @@ export default function ProductCatalogPage({ user }) {
 
         {/* 7. Studio Note Quote Card at Bottom */}
         <section aria-label="Studio Reflection" className="pt-4">
-          <StudioNote />
+          <StudioNote
+            artisanName={savedProfile.artisanName || user?.fullName || ''}
+            studioName={savedProfile.studioName || user?.studioName || ''}
+            profilePhoto={savedProfile.profilePhoto || user?.profilePhoto || ''}
+          />
         </section>
 
       </main>
