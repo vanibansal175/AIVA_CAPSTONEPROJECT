@@ -41,10 +41,21 @@ function formatProduct(doc) {
   };
 }
 
-// GET /api/products — List seller's products with optional search, category, batchStatus, sort
+function escapeRegex(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// GET /api/products — List seller's products with optional search, category, batchStatus, sort, pagination
 router.get('/', async (req, res) => {
   try {
-    const { search = '', category = 'all', sort = 'newest', batchStatus = 'ACTIVE' } = req.query;
+    const {
+      search = '',
+      category = 'all',
+      sort = 'newest',
+      batchStatus = 'ACTIVE',
+      page = '1',
+      limit = '100',
+    } = req.query;
     const filter = { sellerId: req.user.userId };
 
     if (batchStatus) {
@@ -52,11 +63,11 @@ router.get('/', async (req, res) => {
     }
 
     if (category && category !== 'all') {
-      filter.category = new RegExp(`^${category}$`, 'i');
+      filter.category = new RegExp(`^${escapeRegex(category)}$`, 'i');
     }
 
     if (search && search.trim()) {
-      const regex = new RegExp(search.trim(), 'i');
+      const regex = new RegExp(escapeRegex(search.trim()), 'i');
       filter.$or = [
         { name: regex },
         { category: regex },
@@ -71,7 +82,14 @@ router.get('/', async (req, res) => {
     else if (sort === 'price-desc') sortOption = { price: -1 };
     else if (sort === 'low-stock') sortOption = { stockCount: 1 };
 
-    const docs = await Product.find(filter).sort(sortOption);
+    const parsedLimit = Math.min(Math.max(parseInt(limit, 10) || 100, 1), 100);
+    const parsedPage = Math.max(parseInt(page, 10) || 1, 1);
+
+    const docs = await Product.find(filter)
+      .sort(sortOption)
+      .skip((parsedPage - 1) * parsedLimit)
+      .limit(parsedLimit)
+      .lean();
     res.json(docs.map(formatProduct));
   } catch (err) {
     console.error('Get products error:', err);

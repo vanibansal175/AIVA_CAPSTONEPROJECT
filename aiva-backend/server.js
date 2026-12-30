@@ -6,6 +6,8 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
+const securityHeaders = require('./middleware/security');
+const { createRateLimiter } = require('./middleware/rateLimit');
 const authRoutes = require('./routes/auth');
 const dashboardRoutes = require('./routes/dashboard');
 const productRoutes = require('./routes/products');
@@ -18,7 +20,11 @@ const aiRoutes = require('./routes/ai');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Middleware
+app.disable('x-powered-by');
+app.set('trust proxy', 1); // Accurate client IP behind Render/Vercel proxies
+
+// Security & Rate-Limiting Middleware
+app.use(securityHeaders);
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 app.use(
@@ -29,6 +35,26 @@ app.use(
     credentials: true, // Allow HTTP-only cookies to be sent
   })
 );
+
+const authLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: 'Too many authentication attempts. Please wait 15 minutes and try again.',
+});
+const aiLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  message: 'AI request limit reached. Please try again in a few minutes.',
+});
+const apiLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+});
+
+app.use('/api', apiLimiter);
+app.use('/api/auth/signin', authLimiter);
+app.use('/api/auth/signup', authLimiter);
+app.use('/api/ai', aiLimiter);
 
 // Routes
 app.use('/api/auth', authRoutes);
@@ -53,9 +79,12 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Connect to MongoDB and start server
+// Connect to MongoDB with connection pooling and start server
 mongoose
-  .connect(process.env.MONGO_URI)
+  .connect(process.env.MONGO_URI, {
+    maxPoolSize: 20,
+    serverSelectionTimeoutMS: 5000,
+  })
   .then(() => {
     console.log('Connected to MongoDB');
     app.listen(PORT, () => {

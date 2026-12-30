@@ -117,9 +117,9 @@ router.get('/summary', async (req, res) => {
   try {
     const sellerId = req.user.userId;
     const [products, orders, inbox] = await Promise.all([
-      Product.find({ sellerId }).sort({ createdAt: -1 }),
-      Order.find({ sellerId }).sort({ createdAt: -1 }),
-      CustomerInbox.find({ sellerId }).sort({ createdAt: -1 }),
+      Product.find({ sellerId }).sort({ createdAt: -1 }).limit(100).lean(),
+      Order.find({ sellerId }).sort({ createdAt: -1 }).limit(100).lean(),
+      CustomerInbox.find({ sellerId }).sort({ createdAt: -1 }).limit(100).lean(),
     ]);
 
     const weeklyRevenue = products.reduce(
