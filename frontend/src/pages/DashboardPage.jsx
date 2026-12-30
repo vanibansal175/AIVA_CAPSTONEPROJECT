@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { apiRequest } from '../services/api';
 import Navbar from '../components/Navbar';
 import HeaderGreeting from '../components/HeaderGreeting';
 import ActionButtons from '../components/ActionButtons';
@@ -328,12 +329,10 @@ export default function DashboardPage({ user }) {
     setReviews((prev) => prev.map((r) => (r.id === id ? { ...r, reply: replyText } : r)));
     showToast('Reply posted to customer review!');
     if (!isDemoMode) {
-      fetch(`/api/dashboard/inbox/${id}/reply`, {
+      apiRequest(`/api/dashboard/inbox/${id}/reply`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ reply: replyText }),
-      }).catch(() => { });
+        body: { reply: replyText },
+      }).catch((err) => showToast(err.message || 'Failed to save reply.'));
     }
   };
 
@@ -341,12 +340,10 @@ export default function DashboardPage({ user }) {
     setQueries((prev) => prev.map((q) => (q.id === id ? { ...q, reply: replyText } : q)));
     showToast('Answer sent to customer!');
     if (!isDemoMode) {
-      fetch(`/api/dashboard/inbox/${id}/reply`, {
+      apiRequest(`/api/dashboard/inbox/${id}/reply`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ reply: replyText }),
-      }).catch(() => { });
+        body: { reply: replyText },
+      }).catch((err) => showToast(err.message || 'Failed to send answer.'));
     }
   };
 
@@ -450,12 +447,10 @@ export default function DashboardPage({ user }) {
     );
     showToast(`Added ${newUrls.length} ${newUrls.length === 1 ? 'photo' : 'photos'} to product!`);
     if (!isDemoMode) {
-      fetch(`/api/dashboard/products/${id}/photos`, {
+      apiRequest(`/api/dashboard/products/${id}/photos`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ newImages: newUrls }),
-      }).catch(() => { });
+        body: { newImages: newUrls },
+      }).catch((err) => showToast(err.message || 'Failed to save product photos.'));
     }
   };
 
@@ -489,10 +484,9 @@ export default function DashboardPage({ user }) {
     });
 
     if (!isDemoMode) {
-      fetch(`/api/dashboard/products/${id}/star`, {
+      apiRequest(`/api/dashboard/products/${id}/star`, {
         method: 'PATCH',
-        credentials: 'include',
-      }).catch(() => { });
+      }).catch((err) => showToast(err.message || 'Failed to update favorite status.'));
     }
   };
 
@@ -519,10 +513,9 @@ export default function DashboardPage({ user }) {
     setIsLabelPrinted(true);
     showToast(`Shipping label for Order #${orderId} generated & sent to printer.`);
     if (!isDemoMode && pendingOrderId) {
-      fetch(`/api/dashboard/orders/${pendingOrderId}/print-label`, {
+      apiRequest(`/api/dashboard/orders/${pendingOrderId}/print-label`, {
         method: 'PATCH',
-        credentials: 'include',
-      }).catch(() => { });
+      }).catch((err) => showToast(err.message || 'Failed to save label status.'));
     }
   };
 
@@ -851,14 +844,13 @@ export default function DashboardPage({ user }) {
                   onChange={(e) => {
                     const selectedCode = e.target.value;
                     setLanguage(selectedCode);
+                    updateUser({ language: selectedCode });
                     localStorage.setItem('aiva_demo_language', JSON.stringify(selectedCode));
                     if (!isDemoMode) {
-                      fetch('/api/dashboard/profile', {
+                      apiRequest('/api/dashboard/profile', {
                         method: 'PATCH',
-                        headers: { 'Content-Type': 'application/json' },
-                        credentials: 'include',
-                        body: JSON.stringify({ language: selectedCode }),
-                      }).catch(() => { });
+                        body: { language: selectedCode },
+                      }).catch((err) => showToast(err.message || 'Failed to save language preference.'));
                     }
                     const langObj = LANGUAGES.find((l) => l.code === selectedCode);
                     showToast(`Language switched to ${langObj?.label || selectedCode}`);
@@ -991,17 +983,15 @@ export default function DashboardPage({ user }) {
             ...(newPhoto ? { profilePhoto: newPhoto } : {}),
           });
           if (!isDemoMode) {
-            fetch('/api/dashboard/profile', {
+            apiRequest('/api/dashboard/profile', {
               method: 'PATCH',
-              headers: { 'Content-Type': 'application/json' },
-              credentials: 'include',
-              body: JSON.stringify({
+              body: {
                 fullName: newName,
                 studioName: newStudio,
                 craftSpecialty: newSpecialty,
                 profilePhoto: newPhoto,
-              }),
-            }).catch(() => { });
+              },
+            }).catch((err) => showToast(err.message || 'Failed to save profile changes.'));
           }
           showToast('Profile updated!');
         }}
