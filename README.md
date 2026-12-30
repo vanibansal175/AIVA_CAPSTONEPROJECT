@@ -1,8 +1,10 @@
-# AI-Powered Digital Commerce Assistant for Micro-Entrepreneurs, Artisans & Weavers
+# AIVA — AI-Powered Digital Commerce Assistant for Micro-Entrepreneurs, Artisans & Weavers
 
-An AI-powered digital commerce platform designed to empower micro-entrepreneurs, traditional artisans, weavers, and small business owners by helping them establish, manage, and grow their businesses online.
+An AI-powered full-stack digital commerce platform designed to empower micro-entrepreneurs, traditional artisans, weavers, and small business owners by helping them establish, manage, and grow their craft studios online.
 
-The platform acts as a **virtual business assistant**, simplifying product photography, catalog creation, pricing decisions, and inventory management through AI-powered tools and an accessible multilingual interface.
+AIVA acts as a **virtual business assistant**, simplifying product cataloging, inventory management, seller verification, multilingual operations, and AI-guided business workflows.
+
+---
 
 ## Problem Statement
 
@@ -10,178 +12,146 @@ Many artisans and micro-entrepreneurs have limited access to digital marketplace
 
 Although government initiatives provide financial assistance and opportunities through exhibitions and trade fairs, these opportunities are often temporary.
 
-Our platform aims to bridge this gap by providing artisans with an accessible digital platform where they can manage their businesses, create professional product listings, receive AI-powered guidance, and reach potential customers throughout the year.
+AIVA bridges this gap by giving artisans an accessible digital studio where they can manage their catalog, track stock, update their brand profile, receive AI-powered guidance, and reach customers year-round.
+
+---
 
 ## Key Features
 
-### 1. AI-Powered Virtual Studio
-- Generate professional product images using AI.
-- Improve product presentation for online selling.
-- Create attractive backgrounds and professional-looking product visuals.
-- Use Cloudflare Workers AI with FLUX.2 Klein for AI-powered image generation.
+### 1. Seller Authentication & Session Management
+- Email/password registration and sign-in with `bcryptjs` password hashing and HTTP-only JWT cookies (`aiva_token`).
+- Google OAuth support (configurable via `.env`).
+- Centralized `AuthContext` and `apiRequest` client for consistent session state and user-friendly error handling.
 
-### 2. AI Business Assistant
-- Conversational AI assistant powered by Groq.
-- Guides users through starting and managing their businesses.
-- Helps with product-related queries and business decisions.
-- Assists users in creating attractive product descriptions.
-- Provides guidance on pricing, marketing, and selling strategies.
+### 2. Seller Dashboard & Inventory Management
+- Personalized seller dashboard with live metrics, low-stock alerts, starred products, and order status tracking.
+- Full product catalog CRUD (create, edit, delete, stock adjustments, favorites/starring, and search/category filtering) persisted per seller in MongoDB.
+- Cloudinary image upload integration for product and profile photography.
 
-### 3. Smart Pricing Assistant
-- Recommends suitable selling prices for products.
-- Considers raw material costs and product details.
-- Helps users understand competitive market pricing.
-- Suggests separate retail and wholesale prices.
+### 3. Multilingual Interface
+- Site-wide language switcher persisted across Sign In, Sign Up, Dashboard, Products, and modals.
 
-### 4. Multilingual Website
-- Allows users to select their preferred language.
-- Translates the entire website interface into the selected language.
-- Makes navigation and business management accessible to users from different linguistic backgrounds.
-- Reduces language barriers for first-time digital entrepreneurs.
+### 4. Seller Verification, Profile & Tech Support
+- Editable artisan profile (artisan name, studio name, craft specialty, profile photo) synced across the app.
+- Seller verification workflow with verified maker badge support.
+- Built-in Seller Tech Support ticket submission.
 
-### 5. Dashboard & Inventory Management
-- Centralized dashboard for managing business activities.
-- Add, edit, and manage product listings.
-- Track available product stock.
-- Update product details and prices.
-- View and organize the seller's digital inventory.
+### 5. AI-Powered Studio Tools
+- **Ask AIVA**: Conversational AI studio assistant for product descriptions, pricing advice, social captions, and inventory tips.
+- **AI Virtual Studio**: Studio photography & visual presentation workflow.
 
-### 6. Authentication
-- User registration and login.
-- Secure account management.
-- Personalized seller dashboard.
-
-## How It Works
-
-1. **Create an Account:** Sellers register and access their personalized dashboard.
-2. **Choose a Language:** Users select their preferred language for the website.
-3. **Get AI Guidance:** The conversational assistant helps users understand business processes.
-4. **Create Product Images:** Upload product images and use the AI Virtual Studio to generate professional product visuals.
-5. **Generate Product Listings:** Create attractive product titles and descriptions.
-6. **Get Pricing Recommendations:** Receive suggested retail and wholesale prices.
-7. **Manage Inventory:** Add products, update stock, and manage listings through the dashboard.
-8. **Reach Customers:** Present products through the digital commerce platform.
+---
 
 ## Technology Stack
 
-| Component | Technology |
+| Layer | Technology |
 |---|---|
-| AI Conversational Assistant | Groq |
-| AI Image Generation | Cloudflare Workers AI |
-| Image Generation Model | FLUX.2 Klein |
-| Frontend | React.Js |
-| Backend | Node.Js |
-| Database | Supabase  |
-| Authentication | JWT Authentication|
+| Frontend | React 18, Vite, React Router, Tailwind CSS, Lucide Icons |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas, Mongoose |
+| Authentication | JWT (HTTP-only cookies), bcryptjs, Google OAuth |
+| Media Storage | Cloudinary, Multer |
+| AI Integrations | Groq / Cloudflare Workers AI (configurable) |
 
-
-## AI Integrations
-
-### Groq
-Groq powers the conversational business assistant, helping users with business guidance, product descriptions, and pricing-related queries.
-
-### Cloudflare Workers AI – FLUX.2 Klein
-FLUX.2 Klein is used through Cloudflare Workers AI to generate professional product visuals, helping artisans present their products more effectively online.
+---
 
 ## Project Structure
 
-The following is an illustrative structure. Adapt it to the actual repository:
-
 ```text
-project/
+AIVA_CAPSTONEPROJECT/
+├── frontend/                     # React + Vite Seller Web App
+│   ├── public/                   # Static assets
+│   ├── src/
+│   │   ├── context/              # AuthContext (shared user & session state)
+│   │   ├── services/             # api.js (centralized fetch client), productApi.js
+│   │   ├── pages/
+│   │   │   ├── auth/             # SignIn.jsx, SignUp.jsx
+│   │   │   ├── products/         # ProductCatalogPage.jsx
+│   │   │   └── DashboardPage.jsx
+│   │   ├── components/           # Navbar, MetricsSection, FulfillmentQueue, modals, products/
+│   │   ├── utils/                # currency.js, uploadImage.js
+│   │   └── translations.js       # Multilingual dictionary
+│   └── vite.config.js
 │
-├── frontend/
-│   ├── components/
-│   ├── pages/
-│   ├── dashboard/
-│   ├── authentication/
-│   └── localization/
+├── aiva-backend/                 # Express + MongoDB REST API
+│   ├── middleware/               # auth.js (JWT verification)
+│   ├── models/                   # User, Product, Order, CustomerInbox, Notification, SellerVerification, SupportTicket
+│   ├── routes/                   # auth, dashboard, products, support, upload, verification, notifications, ai
+│   └── server.js
 │
-├── backend/
-│   ├── controllers/
-│   ├── routes/
-│   ├── models/
-│   ├── middleware/
-│   ├── services/
-│   │   ├── groq/
-│   │   └── cloudflare/
-│   └── config/
-│
-├── public/
-├── .env.example
+├── package.json                  # Root helper scripts
 ├── .gitignore
 └── README.md
 ```
 
+---
+
 ## Environment Variables
 
-Configure the required environment variables before running the application.
+Create `aiva-backend/.env` (never commit `.env` to GitHub):
 
 ```env
+PORT=5001
+MONGO_URI=your_mongodb_atlas_connection_string
+JWT_SECRET=your_jwt_secret
+CLIENT_URL=http://localhost:3005
+
+# Cloudinary (for profile & product image uploads)
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+
+# Optional: Google OAuth
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+
+# Optional: AI Services
 GROQ_API_KEY=your_groq_api_key
-
-CLOUDFLARE_ACCOUNT_ID=your_cloudflare_account_id
-
-CLOUDFLARE_API_TOKEN=your_cloudflare_api_token
-
-DATABASE_URL=your_database_connection_string
 ```
 
-Never commit actual API keys, access tokens, or database credentials to GitHub.
+---
 
 ## Getting Started
 
 ### Prerequisites
-
-- Node.js / appropriate runtime for your backend
-- Package manager
-- Database configured for the project
-- Groq API credentials
-- Cloudflare Workers AI credentials
+- Node.js (v18+ recommended)
+- MongoDB Atlas cluster (or local MongoDB instance)
+- Cloudinary account (for image uploads)
 
 ### Installation
 
 1. Clone the repository:
-
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/vanibansal175/AIVA_CAPSTONEPROJECT.git
+cd AIVA_CAPSTONEPROJECT
 ```
 
-2. Navigate to the project directory:
-
+2. Install dependencies for both backend and frontend:
 ```bash
-cd <project-directory>
+npm install --prefix aiva-backend
+npm install --prefix frontend
 ```
 
-3. Install dependencies using the package manager configured in your project.
+3. Configure `aiva-backend/.env` with your MongoDB URI, `JWT_SECRET`, and Cloudinary credentials.
 
-4. Configure the environment variables in your `.env` file.
+4. Start both servers (in two separate terminals):
+```bash
+# Terminal 1 — Backend API (http://localhost:5001)
+npm run dev:backend
 
-5. Start the frontend and backend using their respective development commands.
+# Terminal 2 — Frontend App (http://localhost:3005)
+npm run dev:dashboard
+```
 
-*Refer to the actual frontend and backend package scripts for the exact commands.*
+---
 
 ## Future Scope
 
-- Integration with government e-marketplaces.
-- Direct B2B buyer and seller connections.
-- Advanced sales analytics and business insights.
-- Improved market trend analysis for pricing recommendations.
-- Multilingual business learning resources.
-- Integration with additional online marketplaces.
+- Buyer-facing storefront and live checkout/order flow.
+- Integration with government e-marketplaces and B2B wholesale buyers.
+- Advanced sales analytics, demand forecasting, and automated rate limiting.
+- Automated end-to-end and API test suites.
 
-## Expected Impact
-
-The platform aims to:
-
-- Reduce the digital literacy barrier for artisans.
-- Help traditional businesses establish an online presence.
-- Improve product presentation through AI.
-- Enable more informed pricing decisions.
-- Reduce dependence on seasonal exhibitions and trade fairs.
-- Create opportunities for year-round digital commerce.
-- Promote financial inclusion and sustainable income opportunities.
-
-
+---
 
 **Our Vision:** Making digital entrepreneurship accessible to everyone, regardless of their technical expertise or language background.

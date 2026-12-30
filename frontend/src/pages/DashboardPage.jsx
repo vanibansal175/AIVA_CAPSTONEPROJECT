@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
 import HeaderGreeting from '../components/HeaderGreeting';
 import ActionButtons from '../components/ActionButtons';
@@ -45,6 +46,7 @@ const TERRACOTTA_VASE_PRODUCT = {
  */
 export default function DashboardPage({ user }) {
   const navigate = useNavigate();
+  const { updateUser } = useAuth();
   const isDemoMode = sessionStorage.getItem('aiva_demo_seller') === 'true';
 
   // Helper to safely read Demo Mode state from localStorage (returns empty for real users)
@@ -720,8 +722,9 @@ export default function DashboardPage({ user }) {
                   />
                 </div>
 
-                {/* Right Editorial Botanical + Ceramic Arch Accent (Desktop/Tablet) */}
-                <div className="hidden md:flex items-end justify-end relative shrink-0 -mb-4">
+                {/* Right Editorial Botanical + Ceramic Arch Accent (Desktop/Tablet, Demo Mode only) */}
+                {isDemoMode && (
+                  <div className="hidden md:flex items-end justify-end relative shrink-0 -mb-4">
                   {/* Soft warm oval backdrop */}
                   <div className="absolute right-24 bottom-0 w-56 h-36 rounded-full bg-[#F3ECE1]/70 blur-xl pointer-events-none" />
 
@@ -754,7 +757,8 @@ export default function DashboardPage({ user }) {
                       {t.batchOpen || 'Batch #48 – Ongoing'}
                     </span>
                   </div>
-                </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -980,6 +984,12 @@ export default function DashboardPage({ user }) {
           setStudioNameDraft(newStudio);
           setCraftSpecialty(newSpecialty);
           if (newPhoto) setProfilePhoto(newPhoto);
+          updateUser({
+            fullName: newName,
+            studioName: newStudio,
+            craftSpecialty: newSpecialty,
+            ...(newPhoto ? { profilePhoto: newPhoto } : {}),
+          });
           if (!isDemoMode) {
             fetch('/api/dashboard/profile', {
               method: 'PATCH',

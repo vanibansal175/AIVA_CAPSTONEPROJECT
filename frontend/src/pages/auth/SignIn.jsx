@@ -4,6 +4,8 @@ import './Auth.css';
 import flowerSrc from '../../assets/aiva-flower.png';
 import wordmarkSrc from '../../assets/aiva-wordmark.png';
 import { LANGUAGES, translations } from '../../translations';
+import { apiRequest } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 /* ─────────────────────────────────────────────
    SVG Icons
@@ -87,6 +89,7 @@ function validateEmailForm(email, password) {
 ───────────────────────────────────────────── */
 export default function SignIn() {
   const navigate = useNavigate();
+  const { setUser } = useAuth();
   const [searchParams] = useSearchParams();
   const [language, setLanguage] = useState(() => {
     try {
@@ -134,21 +137,16 @@ export default function SignIn() {
     if (Object.keys(errs).length) { setFieldErrs(errs); return; }
     setLoading(true); setApiErr('');
     try {
-      const res = await fetch('/api/auth/signin', {
+      const data = await apiRequest('/api/auth/signin', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ email, password, rememberMe }),
+        body: { email, password, rememberMe },
       });
-      const text = await res.text();
-      let data = {};
-      try { data = text ? JSON.parse(text) : {}; } catch { data = {}; }
-      try { data = text ? JSON.parse(text) : {}; } catch { data = {}; }
       sessionStorage.removeItem('aiva_demo_seller');
+      if (data?.user) setUser(data.user);
       setDone(true);
       setTimeout(() => navigate('/seller/dashboard'), 1000);
     } catch (err) {
-      setApiErr(err.message);
+      setApiErr(err.message || 'Sign in failed. Please try again.');
     } finally { setLoading(false); }
   };
 

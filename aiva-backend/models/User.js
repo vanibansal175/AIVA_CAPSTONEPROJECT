@@ -20,7 +20,7 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      minlength: 6,
+      minlength: 8,
     },
     googleId: {
       type: String,
@@ -33,12 +33,12 @@ const userSchema = new mongoose.Schema(
     },
     studioName: {
       type: String,
-      default: 'Kala Clay & Textiles',
+      default: '',
       trim: true,
     },
     craftSpecialty: {
       type: String,
-      default: 'Pottery & Handloom Weaving',
+      default: '',
       trim: true,
     },
     profilePhoto: {

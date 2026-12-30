@@ -4,6 +4,8 @@ import './Auth.css';
 import flowerSrc from '../../assets/aiva-flower.png';
 import wordmarkSrc from '../../assets/aiva-wordmark.png';
 import { LANGUAGES as SITE_LANGUAGES, translations } from '../../translations';
+import { apiRequest } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 /* ─────────────────────────────────────────────
    Shared Icons
@@ -127,6 +129,7 @@ const LANGUAGES = [
 ═══════════════════════════════════════════════════════════ */
 export default function SignUp() {
   const navigate = useNavigate();
+  const { setUser } = useAuth();
 
   const [siteLanguage, setSiteLanguage] = useState(() => {
     try {
@@ -171,28 +174,24 @@ export default function SignUp() {
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setLoading(true); setApiErr('');
     try {
-      const res = await fetch('/api/auth/signup', {
+      const data = await apiRequest('/api/auth/signup', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
+        body: {
           fullName: form.fullName,
           email: form.email,
           phone: form.dialCode + form.phone,
           password: form.password,
           language: form.language,
           accountType: form.accountType,
-        }),
+        },
       });
-      const text = await res.text();
-      let data = {};
-      try { data = text ? JSON.parse(text) : {}; } catch { data = {}; }
-      try { data = text ? JSON.parse(text) : {}; } catch { data = {}; }
       sessionStorage.removeItem('aiva_demo_seller');
+      if (data?.user) setUser(data.user);
       setDone(true);
       setTimeout(() => navigate('/seller/dashboard'), 1200);
-    } catch (err) { setApiErr(err.message); }
-    finally { setLoading(false); }
+    } catch (err) {
+      setApiErr(err.message || 'Registration failed. Please try again.');
+    } finally { setLoading(false); }
   };
 
   /* ── Success ── */

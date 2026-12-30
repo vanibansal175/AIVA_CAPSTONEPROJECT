@@ -25,14 +25,19 @@ function sendAuthCookie(res, user, rememberMe = false) {
 // POST /api/auth/signup
 router.post('/signup', async (req, res) => {
   try {
-    const { fullName, email, phone, password, language, accountType } = req.body;
+    const { fullName, email, phone, password, language, accountType, studioName, craftSpecialty } = req.body;
 
     // 1. Validate required fields
     if (!fullName || !email || !phone || !password || !accountType) {
       return res.status(400).json({ message: 'Please fill in all required fields.' });
     }
 
-    if (password.length < 8) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(String(email).trim())) {
+      return res.status(400).json({ message: 'Please enter a valid email address.' });
+    }
+
+    if (String(password).length < 8) {
       return res.status(400).json({ message: 'Password must be at least 8 characters.' });
     }
 
@@ -57,6 +62,8 @@ router.post('/signup', async (req, res) => {
       phone: phone.trim(),
       password: hashedPassword,
       language: language || 'en',
+      studioName: studioName ? studioName.trim() : '',
+      craftSpecialty: craftSpecialty ? craftSpecialty.trim() : '',
       accountType,
     });
 
@@ -71,6 +78,9 @@ router.post('/signup', async (req, res) => {
         email: user.email,
         phone: user.phone,
         language: user.language,
+        studioName: user.studioName || '',
+        craftSpecialty: user.craftSpecialty || '',
+        profilePhoto: user.profilePhoto || '',
         isVerified: Boolean(user.isVerified),
         accountType: user.accountType,
       },
@@ -121,6 +131,9 @@ router.post('/signin', async (req, res) => {
         email: user.email,
         phone: user.phone,
         language: user.language,
+        studioName: user.studioName || '',
+        craftSpecialty: user.craftSpecialty || '',
+        profilePhoto: user.profilePhoto || '',
         isVerified: Boolean(user.isVerified),
         accountType: user.accountType,
       },

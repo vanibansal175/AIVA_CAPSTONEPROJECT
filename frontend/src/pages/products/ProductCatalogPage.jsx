@@ -28,10 +28,12 @@ import {
 
 export default function ProductCatalogPage({ user }) {
   const navigate = useNavigate();
+  const isDemoMode = sessionStorage.getItem('aiva_demo_seller') === 'true';
   const [isStarredModalOpen, setIsStarredModalOpen] = useState(false);
   const [isAskAivaOpen, setIsAskAivaOpen] = useState(false);
 
   const savedLang = (() => {
+    if (!isDemoMode) return user?.language || 'en';
     try {
       const val = JSON.parse(localStorage.getItem('aiva_demo_language') || 'null');
       return val || user?.language || 'en';
@@ -42,6 +44,7 @@ export default function ProductCatalogPage({ user }) {
   const t = translations[savedLang] || translations.en;
 
   const savedProfile = (() => {
+    if (!isDemoMode) return {};
     try {
       return JSON.parse(localStorage.getItem('aiva_demo_profile') || '{}');
     } catch {
